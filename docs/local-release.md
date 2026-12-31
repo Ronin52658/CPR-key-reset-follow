@@ -35,7 +35,7 @@ cargo zigbuild --release --locked --target x86_64-unknown-linux-gnu.2.31
 
 ## 打包
 
-检出官方 CPR v3.49.0 提交 `4ee9abf9d2f5889b34202ade7597ff8cd5c2de22`，在其目录运行：
+检出官方 CPR v3.70.0 提交 `e110812fe1b6726459ce709ec11e7cb4f59c9643`，在其目录运行：
 
 ```sh
 cargo +1.99.1 build --manifest-path backend/Cargo.toml -p codex-proxy-plugin-cli --locked
@@ -52,7 +52,7 @@ done
 (cd dist && sha256sum --check *.sha256)
 ```
 
-检查包内 manifest 的 RPC 为 7、management 为 2，并核对实际二进制架构和动态库要求。账号保护 middleware 为 6 且保持 attempt，Key 重置 maintenance 为 1。
+检查包内 `plugin.json` 的 `package.protocolVersion` 为 9、management 为 2、maintenance 为 1，并核对实际二进制架构和动态库要求。CLI 根据自身 SDK 填写协议号，必须同时重新编译插件并通过进程握手测试。
 
 ## 发布
 
@@ -64,13 +64,12 @@ CI 仅手动触发，不在 push、PR 或标签事件上自动构建。本地全
 
 ## 用户宿主测试清单
 
-在隔离 CPR 环境（v3.49.0 或准备使用的更新 3.x 版本）用合成数据检查：
+分别在隔离的 CPR v3.70.0 和 v3.71.0 环境用合成数据检查：
 
 - 宿主版本在 `engines` 范围内时，启用插件不再出现版本范围风险提示。
-- 从旧版更新后能启用，管理页面可读取与保存，原有设置、关联、状态和中间件失败策略保留。
+- 从旧版更新后能启用，管理页面可读取与保存，原有设置、关联、暂停和待处理状态保留。
 - Key 重置：换周只重置一次，未知结果不自动重试。
-- 账号保护：低于阈值拦截、等于或高于阈值放行，新周期恢复并按规则重新抽取随机阈值。
-- 使用额度重置卡提前重置后，两个插件仍按新周窗口正确判断。
+- 使用额度重置卡提前重置后，按设置自动处理或等待确认。
 
 不要卸载重装以规避升级问题。发布说明分别列出本地验证和用户负责的宿主验证。
 
